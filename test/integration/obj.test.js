@@ -224,6 +224,73 @@ test('put streaming object exceed max promised size', function (t) {
 });
 
 
+test('put streaming object bogus max-content-length', function (t) {
+    var key = testDir + '/put-streaming-object-bogus-size';
+    var stream = new MemoryStream();
+    var text = 'The lazy brown fox \nsomething \nsomething foo';
+
+    setImmediate(stream.end.bind(stream, text));
+    var opts = {
+        headers: {
+            'max-content-length': 'bogus'
+        }
+    };
+    client.put(key, stream, opts, function (err, res) {
+        t.ok(err);
+        if (err) {
+            t.equal(err.name, 'InvalidMaxContentLengthError');
+            assertMantaRes(t, res, 400);
+        }
+        t.end();
+    });
+});
+
+
+test('put streaming object infinite max-content-length', function (t) {
+    var key = testDir + '/put-streaming-object-infinite-size';
+    var stream = new MemoryStream();
+    var text = 'The lazy brown fox \nsomething \nsomething foo';
+
+    setImmediate(stream.end.bind(stream, text));
+    var opts = {
+        headers: {
+            'max-content-length': new Array(401).join('9')
+        }
+    };
+    client.put(key, stream, opts, function (err, res) {
+        t.ok(err);
+        if (err) {
+            t.equal(err.name, 'InvalidMaxContentLengthError');
+            assertMantaRes(t, res, 400);
+        }
+        t.end();
+    });
+});
+
+
+test('put object bogus durability-level', function (t) {
+    var key = testDir + '/put-object-bogus-durability';
+    var stream = new MemoryStream();
+    var text = 'The lazy brown fox \nsomething \nsomething foo';
+
+    setImmediate(stream.end.bind(stream, text));
+    var opts = {
+        size: Buffer.byteLength(text),
+        headers: {
+            'durability-level': 'bogus'
+        }
+    };
+    client.put(key, stream, opts, function (err, res) {
+        t.ok(err);
+        if (err) {
+            t.equal(err.name, 'InvalidDurabilityLevelError');
+            assertMantaRes(t, res, 400);
+        }
+        t.end();
+    });
+});
+
+
 test('put object (1 copy)', function (t) {
     var key = testDir + '/put-obj-1-copy';
     var stream = new MemoryStream();
